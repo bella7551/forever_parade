@@ -45,7 +45,7 @@ h2{font-size:27px;line-height:1.25;margin:0;text-align:center}
 #spots b{font-size:18px;line-height:1.2}#spots i{font:14px/1.35 "Gowun Dodum",sans-serif;grid-column:2}#spots u{grid-row:span 2;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#ecd9c0;text-decoration:none}
 #spots [aria-checked=true]{background:#ffe0a0}#spots [aria-checked=true] u{background:var(--coral);color:#fff}
 #who{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:18px;background:#ecd9c0}#who button{min-height:46px;border-radius:14px;font-size:17px}#who [aria-pressed=true]{background:var(--coral);color:#fff}
-#bLt,#bRt,#cnt{display:none!important}.jn #bLt,.jn #bRt{display:grid!important}.jn #bEye,.jn #bPig{display:none}.jn #cnt{display:block!important;position:absolute;left:14px;top:calc(18px + env(safe-area-inset-top));padding:7px 16px;border-radius:20px;background:#2a163ab0;font:18px/1.4 Jua,sans-serif}.jn.yt #cnt{top:calc(222px + env(safe-area-inset-top))}
+#bLt,#bRt,#bGo,#cnt{display:none!important}.gr #bGo{display:grid!important}.gr #bar button{font-size:13px;letter-spacing:-.03em}.jn #bLt,.jn #bRt{display:grid!important}.jn #bEye,.jn #bPig{display:none}.jn #cnt{display:block!important;position:absolute;left:14px;top:calc(18px + env(safe-area-inset-top));padding:7px 16px;border-radius:20px;background:#2a163ab0;font:18px/1.4 Jua,sans-serif}.fwd.jn #cnt{display:none!important}.jn.yt #cnt{top:calc(222px + env(safe-area-inset-top))}
 #hud,#camui{position:fixed;inset:0;z-index:8;pointer-events:none;color:#fff}#hud button,#camui button{pointer-events:auto}
 .rb{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));width:48px;height:48px;border-radius:50%;background:#2a163a99;color:#fff;display:grid;place-items:center}.rb svg{width:24px}
 #bar{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:2px;padding:6px;border-radius:26px;background:#2a163ab0;width:min(calc(100% - 20px),400px)}
@@ -114,6 +114,7 @@ dialog p{font-size:15px;margin:10px 0}#albG{display:grid;grid-template-columns:r
   <div id="cnt" role="status"></div>
   <div id="bar">
     <button id="bLt" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M10 6 4 12l6 6M4 12h16"/></svg>왼쪽 관객</button>
+    <button id="bGo" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m6 10 6-6 6 6M12 4v16"/></svg>직진</button>
     <button id="bRt" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m14 6 6 6-6 6M20 12H4"/></svg>오른쪽 관객</button>
     <button id="bEye" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>눈으로 보기</button>
     <button id="bPig" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="12" cy="14" r="2.5"/><path d="M8 11.5 9.5 8.500h5l1.5 3M6 21c0-3 2.5-4.5 6-4.500s6 1.5 6 4.5"/></svg>목마 타기</button>
@@ -1034,7 +1035,7 @@ const PAR = { mode: null, units: [], dancers: [], meshes: {}, head: 0, len: 0, s
 function buildParade(mode, gap = -1) {                   // gap: 무용수로 참여할 때 내 묶음 앞을 조금 비운다
   if (PAR.mode === mode && PAR.gap === gap) return; PAR.gap = gap; paradeG.clear(); PAR.mode = mode; PAR.units = []; PAR.dancers = []; let pos = 0, ui = 0; seed = 99;
   for (const [fl, type, n, act, cols, ttl, sub] of LINE[mode]) {
-    if (ui === gap) pos -= 2.5; const un = ui++, u = { id: fl, off: pos, ttl, sub, f: null }, rows = Math.ceil(n / 3);
+    if (ui === gap) pos -= 5.5; const un = ui++, u = { id: fl, off: pos, ttl, sub, f: null }, rows = Math.ceil(n / 3);
     for (let i = 0; i < n; i++) { const row = i / 3 | 0, k = i % 3 - 1; PAR.dancers.push({ u: un, type, act, col: cols[i % cols.length], off: pos - row * 2.1 - (k ? .5 : 0), lat: k * (2.7 + row * .25), ph: rnd(), sc: rr(.97, 1.07), a: act, pa: act, mx: 1, st: 0, tm: rr(0, 14), k: 0 }); }
     pos -= rows * 2.1 + .7;
     if (fl) {
@@ -1107,7 +1108,6 @@ const FX = (() => {
   return {
     confetti(x, y, z, cnt = 160, pw = 9) { for (let i = 0; i < cnt; i++) { const a = R() * TAU, q = r2(.1, 1) * pw * .55; emit(x, y, z, Math.cos(a) * q, r2(.6, 1.3) * pw, Math.sin(a) * q, r2(.1, .17), PC5[R() * 6 | 0], 0, r2(5, 9)); } },
     bubbles(x, y, z, cnt = 14) { for (let i = 0; i < cnt; i++) emit(x + r2(-4, 4), y + r2(0, 1), z + r2(-4, 4), r2(-.3, .3), r2(.4, 1), r2(-.3, .3), r2(.18, .5), 0xffffff, 1, r2(5, 9), r2(0, 2)); },
-    firework(x, y, z) { const c = PC5[R() * 6 | 0], c2 = PC5[R() * 6 | 0]; for (let i = 0; i < 150; i++) { const u = r2(-1, 1), a = R() * TAU, q = Math.sqrt(1 - u * u), s = r2(9, 12); emit(x, y, z, Math.cos(a) * q * s, u * s, Math.sin(a) * q * s, r2(.7, 1.1), i % 3 ? c : c2, 2, r2(1.6, 2.6)); } },
     spark(x, y, z, cnt = 26) { for (let i = 0; i < cnt; i++) { const u = r2(-1, 1), a = R() * TAU, q = Math.sqrt(1 - u * u), s = r2(.6, 1.8); emit(x, y, z, Math.cos(a) * q * s, u * s + .4, Math.sin(a) * q * s, r2(.03, .08), PC5[R() * 6 | 0], 3, r2(.5, 1.1)); } },
   };
 })();
@@ -1264,7 +1264,7 @@ $('#pSave').onclick = async () => { const o = picCur; if (inClaude()) { if (!dl)
 $('#pShare').onclick = async () => { const f = shareFile(picCur); if (f) try { await navigator.share({ files: [f], title: '그날의 퍼레이드' }); } catch (e) { } };
 $('#pDel').onclick = () => { const o = picCur; CAM.items = CAM.items.filter(i => i !== o); dbDo(s => s.delete(o.id)); $('#dPic').close(); albDraw(); if (S.scr === 'end') endDraw(); };
 /* ───────── 8-2. 무용수로 참여하기: 땅에서 춤추거나 플로트 꼭대기에 서서 입장부터 피날레까지 ───────── */
-const JOIN = { d: null, lat: 0, side: 0, want: 0, hits: 0, five: 9, fs: 1, cool: 0, tgt: null, at: 0, glow: 0, fans: null, slots: null, meshes: null, arms: {}, body: {} };
+const JOIN = { d: null, lat: 0, side: 0, want: 0, hits: 0, five: 9, fs: 1, cool: 0, fwd: false, tgt: null, at: 0, glow: 0, fans: null, slots: null, meshes: null, arms: {}, body: {} };
 /* 자리: [몇 번째 묶음의 무용수인가]와 [어느 플로트의 꼭대기인가] */
 const ROLE = { ground: { day: 1, night: 2 }, float: { day: 'sunring', night: 'title' } };
 const JSP = 1.7, GROUND_EYE = 1.5, TOP_EYE = 1.5;
@@ -1293,7 +1293,7 @@ function fansTick(dt) {
   const n = {}; let nb = 0; for (const k in JOIN.meshes) n[k] = 0;
   for (const f of JOIN.fans) {
     const ds = f.s - V.s; if (ds < -9 || ds > 34 || n[f.kind] >= 6) continue; const C = CAST[f.kind], d = Math.hypot(f.x - V.x, f.z - V.z); f.hit = Math.max(0, f.hit - dt); if (f.hit === 0 && f.was && (S.ph === 'fin' || ds < -8)) f.was = 0;
-    const act = f.hit > 0 ? 5 : S.join === 'ground' && d < 7.5 && !f.was ? 18 : 2; if (act !== f.a) { f.pa = f.a; f.a = act; f.mx = 0; } f.mx = Math.min(1, f.mx + dt * 4);
+    const act = f.hit > 0 ? 5 : S.join === 'ground' && !JOIN.fwd && d < 7.5 && !f.was ? 18 : 2; if (act !== f.a) { f.pa = f.a; f.a = act; f.mx = 0; } f.mx = Math.min(1, f.mx + dt * 4);
     const jump = f.hit > 0 ? Math.abs(Math.sin(f.hit * 7)) * .22 : 0, yaw = f.yaw + wrapA(Math.atan2(V.x - f.x, V.z - f.z) - f.yaw) * sstep(14, 5, d);
     setFig(JOIN.meshes[f.kind], n[f.kind]++, mat4([f.x, f.y + jump, f.z], [0, yaw, 0], f.sc), [C.top, C.bot, C.hair, SK], [f.ph, f.a, C.pt, 100 + f.pa + f.mx * .98]); JOIN.blob.setMatrixAt(nb++, mat4([f.x, f.y + .015, f.z], [0, 0, 0], f.sc * 1.1));
   }
@@ -1322,34 +1322,36 @@ function joinStart() {
   if (gr) { const u = PAR.dancers.filter(d => !d.ride && d.u === r); JOIN.d = u[1]; u[0].gone = u[2].gone = true; } else JOIN.d = PAR.dancers.find(d => d.ride && d.f === PAR.units.find(u => u.id === r).f);
   JOIN.d.me = true; Object.assign(JOIN, { lat: 0, side: 0, want: 0, hits: 0, five: 9, cool: 2, glow: 0, tgt: null, told: new Set(), k: S.join + S.mode });
   JOIN.off = gr ? JOIN.d.off : PAR.units.find(u => u.f === JOIN.d.f).off; PAR.head = 17 - JOIN.off; PAR.stopped = false; view.auto = true; view.pitch = 0; view.zt = view.zoom = 1;
-  makeArms(JOIN.k); makeBody(JOIN.d.type); joinPlace(0, 0, 0); view.yaw = JOIN.fy; routeCrowd(); joinCount(); joinSide(0);
+  makeArms(JOIN.k); makeBody(JOIN.d.type); joinPlace(0, 0, 0); view.yaw = JOIN.fy; routeCrowd(); joinCount(); joinSide(0); joinGo(false);
 }
 function joinStop() { if (JOIN.g) { JOIN.g.visible = false; for (const k in JOIN.arms) JOIN.arms[k].visible = false; for (const k in JOIN.body) JOIN.body[k].visible = false; for (const d of PAR.dancers) d.me = d.gone = false; } }
 const joinCount = () => { $('#cnt').textContent = `하이파이브 ${JOIN.hits}명`; };
-function joinSide(k) { JOIN.want = JOIN.want === k ? 0 : k; $('#bLt').setAttribute('aria-pressed', JOIN.want < 0); $('#bRt').setAttribute('aria-pressed', JOIN.want > 0); view.auto = true; }
+/* 직진 모드: 길 한가운데에서 앞만 보고 걷는다. 하이파이브는 쉰다 */
+function joinGo(on) { JOIN.fwd = on; $('#bGo').setAttribute('aria-pressed', on); document.body.classList.toggle('fwd', on); if (on) { JOIN.want = 0; for (const b of ['#bLt', '#bRt']) $(b).setAttribute('aria-pressed', false); } JOIN.tgt = null; view.auto = true; }
+function joinSide(k) { if (JOIN.fwd) joinGo(false); JOIN.want = JOIN.want === k ? 0 : k; $('#bLt').setAttribute('aria-pressed', JOIN.want < 0); $('#bRt').setAttribute('aria-pressed', JOIN.want > 0); view.auto = true; }
 /* 내가 서 있는 곳 */
 function joinPlace(dt, t, bt) {
   const s = PAR.head + JOIN.off, sw = calm ? 0 : 1; V.s = s;
   if (S.join === 'ground') {
     const ring = s > sRoadEnd - 6, auto = s < 24 ? 0 : ring ? -1 : Math.floor(s / 26) % 2 ? 1 : -1; JOIN.side = JOIN.want && !(ring && JOIN.want > 0) ? JOIN.want : auto;
-    const to = JOIN.side * 3.45; JOIN.lat += clamp(to - JOIN.lat, -1.5 * dt, 1.5 * dt) * Math.min(1, Math.abs(to - JOIN.lat) * 1.2 + .1); const p = at(s, JOIN.lat); V.x = p.x; V.gy = p.y; V.z = p.z; V.lat = JOIN.lat; JOIN.fy = p.yaw; JOIN.ey = V.gy + GROUND_EYE + Math.abs(Math.sin(bt * Math.PI)) * .035 * sw;
+    const to = JOIN.fwd ? 0 : JOIN.side * 3.45; JOIN.lat += clamp(to - JOIN.lat, -1.5 * dt, 1.5 * dt) * Math.min(1, Math.abs(to - JOIN.lat) * 1.2 + .1); const p = at(s, JOIN.lat); V.x = p.x; V.gy = p.y; V.z = p.z; V.lat = JOIN.lat; JOIN.fy = p.yaw; JOIN.ey = V.gy + GROUND_EYE + Math.abs(Math.sin(bt * Math.PI)) * .035 * sw;
   } else { const r = JOIN.d.ride, p = at(s, 0); _v.set(r.x, r.y, r.z).applyMatrix4(JOIN.d.f.g.matrixWorld); if (!dt) { _v.set(p.x, p.y + r.y, p.z); } V.x = _v.x; V.gy = _v.y; V.z = _v.z; V.lat = 0; JOIN.side = JOIN.want; JOIN.fy = p.yaw; JOIN.ey = V.gy + TOP_EYE + Math.sin(bt * Math.PI / 2) * .02 * sw; }
 }
 function joinTick(dt, t, bt) {
   const gr = S.join === 'ground', fin = S.ph === 'fin', sw = calm ? 0 : 1; joinPlace(dt, t, bt); U.uFocus.value.set(V.x, V.gy + 1.3, V.z); if (Math.abs(V.s - JOIN.at) > 4 || JOIN.redo) { JOIN.redo = 0; routeCrowd(); }
   JOIN.g.visible = true; fansTick(dt); JOIN.glow = Math.max(0, JOIN.glow - dt * .5); JOIN.cool -= dt; JOIN.five += dt;
   /* 고개: 평소에는 앞과 관객을 번갈아 보고, 손을 내민 관객이 있으면 그쪽을 본다 */
-  view.idle += dt; if (!view.auto && view.idle > 7 && !CAM.on) view.auto = true;
-  if (view.auto) { let ty, tp; if (fin) { ty = JOIN.fy + (gr ? 1.25 : 1.4) + .8 * Math.sin(t * .22) * sw; tp = gr ? 0 : -.16; } else if (gr) { ty = JOIN.fy - JOIN.side * .52 * clamp(Math.abs(JOIN.lat) - 1.2, 0, 1); tp = -.02; } else { ty = JOIN.fy - (JOIN.want ? JOIN.want * 1.1 : .85 * Math.sin(t * .28)); tp = -.2; } const lk = JOIN.five < 1 ? JOIN.last : gr ? JOIN.tgt : null, da = lk ? wrapA(Math.atan2(lk.x - V.x, lk.z - V.z) - ty) : 0; ty += clamp(da * .7, -.8, .8); view.yaw += wrapA(ty - view.yaw) * Math.min(1, dt * (lk ? 2.6 : 1.3)); view.pitch += (tp - view.pitch) * Math.min(1, dt * 1.2); }
+  view.idle += dt; if (!view.auto && view.idle > (JOIN.fwd ? 2 : 7) && !CAM.on) view.auto = true;
+  if (view.auto) { let ty, tp; if (JOIN.fwd) { ty = JOIN.fy; tp = fin ? .24 : .02; } else if (fin) { ty = JOIN.fy + (gr ? 1.25 : 1.4) + .8 * Math.sin(t * .22) * sw; tp = gr ? (JOIN.tgt || JOIN.five < 1.5 ? 0 : .2) : .06; } else if (gr) { ty = JOIN.fy - JOIN.side * .52 * clamp(Math.abs(JOIN.lat) - 1.2, 0, 1); tp = -.02; } else { ty = JOIN.fy - (JOIN.want ? JOIN.want * 1.1 : .85 * Math.sin(t * .28)); tp = -.2; } const lk = JOIN.five < 1 ? JOIN.last : gr ? JOIN.tgt : null, da = lk ? wrapA(Math.atan2(lk.x - V.x, lk.z - V.z) - ty) : 0; ty += clamp(da * .7, -.8, .8); view.yaw += wrapA(ty - view.yaw) * Math.min(1, dt * (lk ? 2.6 : 1.3)); view.pitch += (tp - view.pitch) * Math.min(1, dt * 1.2); }
   view.zoom = lerp(view.zoom, view.zt, Math.min(1, dt * 9)); view.fov(); const cp = Math.cos(view.pitch), fx = Math.sin(JOIN.fy), fz = Math.cos(JOIN.fy), ah = gr ? .1 : .16;
   camera.position.set(V.x + fx * ah, JOIN.ey, V.z + fz * ah); camera.lookAt(camera.position.x + Math.sin(view.yaw) * cp, JOIN.ey + Math.sin(view.pitch), camera.position.z + Math.cos(view.yaw) * cp); camera.rotateZ(Math.sin(bt * Math.PI / 2) * .009 * sw);
   /* 하이파이브할 사람 찾기 */
-  let best = null, bs = 1e9; if (JOIN.cool < 0 && S.ph !== 'pre') for (const f of JOIN.fans) { if (f.was) continue; const ds = f.s - V.s; if (ds < -4 || ds > 24) continue; const dx = f.x - V.x, dz = f.z - V.z, d = Math.hypot(dx, dz), da = Math.abs(wrapA(Math.atan2(dx, dz) - view.yaw)); const ok = gr ? d < (fin ? 4.2 : 3.1) && ds > -.6 && da < 1 : d > 4 && d < 16 && da < .42 * Math.max(.8, camera.aspect); if (ok && d + da * 3 < bs) { bs = d + da * 3; best = f; } }
+  let best = null, bs = 1e9; if (JOIN.cool < 0 && S.ph !== 'pre' && !JOIN.fwd) for (const f of JOIN.fans) { if (f.was) continue; const ds = f.s - V.s; if (ds < -4 || ds > 24) continue; const dx = f.x - V.x, dz = f.z - V.z, d = Math.hypot(dx, dz), da = Math.abs(wrapA(Math.atan2(dx, dz) - view.yaw)); const ok = gr ? d < (fin ? 4.2 : 3.1) && ds > -.6 && da < 1 : d > 4 && d < 16 && da < .42 * Math.max(.8, camera.aspect); if (ok && d + da * 3 < bs) { bs = d + da * 3; best = f; } }
   JOIN.tgt = best; $('#hi').hidden = !best || CAM.on; $('#hiT').textContent = gr ? '화면을 눌러 하이파이브' : '눌러서 멀리 하이파이브';
   /* 팔과 의상 */
   const A = JOIN.arms[JOIN.k], show = view.zoom < 1.35, w = Math.sin(bt * Math.PI), q = JOIN.five / .85, u = q < .3 ? sstep(0, .3, q) : 1 - sstep(.45, 1, q), hf = q < 1, wide = camera.aspect > 1, nar = wide ? 2.1 : camera.aspect * 1.15 + .3; A.visible = show; A.position.z = -.62 * (.795 / (Math.tan(camera.fov * Math.PI / 360) * view.zoom) - 1);
   for (const m of A.children) { const e = m.userData.e, up = (calm ? .4 : .5 + .5 * Math.sin(bt * Math.PI / 2 + (e > 0 ? 0 : Math.PI))) * (fin ? 1.25 : 1), x = e * .235 * nar, y = -.47 + up * .13 + Math.abs(w) * .015 * sw; if (hf && e === JOIN.fs) { m.position.set(lerp(x, JOIN.hx, u), lerp(y, -.12, u), lerp(-.62, -.82, u)); m.rotation.set(-.3 * u, 0, lerp(-e * .16, -JOIN.hx * .5, u)); } else { m.position.set(x, y, -.62); m.rotation.set(-.12 - up * .12, e * .2, -e * (.1 + up * .12) + .06 * w * sw); } }
-  const B = JOIN.body[JOIN.d.type], c = JOIN.d.col; for (const k in JOIN.body) JOIN.body[k].visible = show && JOIN.body[k] === B; const sc = gr ? 1.05 : JOIN.d.sc; setFig(B, 0, mat4([V.x, V.gy + .02, V.z], [0, JOIN.fy + (fin ? 1.25 : 0), 0], sc), c.slice(0, 4), [JOIN.d.ph, fin ? 19 : JOIN.d.act, c[4], 100 + (fin ? 19 : JOIN.d.act)]); dirty(B);
+  const B = JOIN.body[JOIN.d.type], c = JOIN.d.col; for (const k in JOIN.body) JOIN.body[k].visible = show && JOIN.body[k] === B; const sc = gr ? 1.05 : JOIN.d.sc; setFig(B, 0, mat4([V.x, V.gy + .02, V.z], [0, JOIN.fy + (fin && !JOIN.fwd ? 1.25 : 0), 0], sc), c.slice(0, 4), [JOIN.d.ph, fin ? 19 : JOIN.d.act, c[4], 100 + (fin ? 19 : JOIN.d.act)]); dirty(B);
 }
 function joinFive() {
   const f = JOIN.tgt; if (!f || JOIN.cool > 0) return false; f.was = 1; f.hit = 2.6; JOIN.hits++; JOIN.five = 0; JOIN.cool = S.join === 'ground' ? .5 : 1.3; JOIN.glow = 1; JOIN.tgt = null; JOIN.last = f; const da = wrapA(Math.atan2(f.x - V.x, f.z - V.z) - view.yaw); JOIN.fs = da > 0 ? -1 : 1; JOIN.hx = clamp(-Math.sin(da) * .5, -.24, .24); joinCount(); $('#hi').hidden = true;
@@ -1357,6 +1359,61 @@ function joinFive() {
 }
 /* 지나는 곳 안내 */
 function joinCaps() { const P = [[sNear(-95, 64), '언덕길', '꽃밭 사이로 관객이 손을 내밀어요'], [sNear(29, 12), '회전목마 앞', '여기서부터 마을로 들어가요'], [sNear(36, 50), '큰 문', '문을 지나면 관객이 더 가까워져요'], [sNear(34, 88), '스테이지 앞 내리막길', '박자에 맞춰 손을 흔들어 주세요'], [sRoadEnd - 8, '카니발 광장', '모두가 피날레를 기다리고 있어요']]; for (const [s, a, b] of P) if (V.s > s && V.s < s + 12 && !JOIN.told.has(a)) { JOIN.told.add(a); if (!CAM.on) cap(a, b); } }
+/* ───────── 8-3. 피날레 불꽃놀이: 꽃 모양, 고리, 하트, 야자수, 금빛 버드나무, 반짝이 불꽃과 광장 분수 불꽃 ───────── */
+const FIRE = (() => {
+  const N = 36000, g = new THREE.BufferGeometry(), mk = (n, k) => { const a = new THREE.BufferAttribute(new Float32Array(N * k), k); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, a); return a; };
+  const P = mk('position', 3), V_ = mk('v', 3), A = mk('a', 4), C = mk('c', 3), D = mk('d', 3), all = [P, V_, A, C, D]; for (let i = 0; i < N; i++) A.setXYZW(i, -999, 1, 0, 0);
+  const un = { uT: U.uT, uPx: U.uPx, uDay: { value: 0 } };
+  const m = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: un,
+    /* a = 시작 시각, 수명, 크기(m), 종류. 종류: 0 별, 1 늘어지는 금빛, 2 올라가는 불씨, 3 끝에서 반짝이는 별, 4 터지는 빛, 5 분수 */
+    vertexShader: `attribute vec3 v,c,d;attribute vec4 a;uniform float uT,uPx;varying vec3 k;varying float o,w;void main(){float q=uT-a.x,l=q/a.y,z=a.z,y=a.w;vec3 p=position;k=mix(c,d,smoothstep(.3,.6,l));o=1.-smoothstep(.55,1.,l);w=y;
+    if(y<.5||(y>2.5&&y<3.5)){p+=v*(1.-exp(-1.7*q))/1.7;p.y-=.75*q*q;}else if(y<1.5){float e=(1.-exp(-1.35*q))/1.35;p+=v*e;p.y-=3.4*(q-e);o=1.-smoothstep(.7,1.,l);}else if(y<2.5){float u=1.-clamp(l,0.,1.);p+=v*(1.-u*u);}else if(y>4.5){p+=v*q;p.y-=4.6*q*q;}else{z*=.35+.65*smoothstep(0.,.25,l);o=(1.-l)*(1.-l)*.8;}
+    if(y>2.5&&y<3.5&&l>.45){float h=fract(sin(dot(v.xy,vec2(12.98,78.2))+floor(uT*14.)*3.7)*43758.5);o*=step(.45,h)*1.6;k=mix(k,vec3(1.,.95,.8),.42);z*=1.25;}
+    vec4 e=modelViewMatrix*vec4(p,1.);bool off=l<0.||l>1.;gl_PointSize=off?0.:clamp(z*uPx/-e.z,1.5,y>3.5&&y<4.5?420.:80.);gl_Position=off?vec4(2.,2.,2.,1.):projectionMatrix*e;}`,
+    fragmentShader: `uniform float uDay;varying vec3 k;varying float o,w;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;if(w>3.5&&w<4.5){float h=pow(1.-d,2.5)*o;gl_FragColor=vec4(k*h*(1.-uDay*.55),0.);return;}
+    float h=pow(1.-d,1.7),s=smoothstep(.4,0.,d);vec3 z=pow(k,vec3(1.7));vec3 n=z*h*1.25+mix(z,vec3(1.),.45)*s*.5;float e=smoothstep(.95,.45,d);vec3 y=(k+vec3(1.)*s*.18)*e;gl_FragColor=vec4(mix(n,y,uDay)*o,uDay*e*o);}` }));
+  m.frustumCulled = false; m.renderOrder = 5; scene.add(m);
+  let n = 0, from = -1, q = 1, glow = 0; const gc = new THREE.Color(), c1 = new THREE.Color(), base = new THREE.Color(), R = Math.random, r2 = (a, b) => a + R() * (b - a), un1 = () => { const u = r2(-1, 1), a = R() * TAU, s = Math.sqrt(1 - u * u); return [Math.cos(a) * s, u, Math.sin(a) * s]; };
+  const rgb = h => [(h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255];
+  const put = (p, v, t, life, sz, kind, c, d, dim = 1) => { P.setXYZ(n, ...p); V_.setXYZ(n, ...v); A.setXYZW(n, t, life, sz, kind); C.setXYZ(n, c[0] * dim, c[1] * dim, c[2] * dim); D.setXYZ(n, d[0] * dim, d[1] * dim, d[2] * dim); n++; if (n === N) { flush(N); n = 0; from = 0; } };
+  const flush = e => { if (from < 0 || e <= from) return; for (const a of all) { a.addUpdateRange(from * a.itemSize, (e - from) * a.itemSize); a.needsUpdate = true; } };
+  const write = f => { from = n; f(); flush(n); from = -1; };
+  /* 별 하나와 그 뒤를 따라오는 꼬리 */
+  const star = (p, v, t, life, sz, kind, c, d, tail, gap) => { for (let j = tail; j >= 0; j--) { const f = 1 - j / (tail + 1); put(p, v, t + j * gap, life - j * gap * .4, sz * 1.25 * (.4 + .6 * f), j && kind === 3 ? 0 : kind, c, d, un.uDay.value ? 1 : .1 + (j ? .42 : .9) * f * f); } };
+  const NIGHT_C = [0xff4f7a, 0xffc83c, 0x46b8ff, 0x6fe07a, 0xb57aff, 0xff8a3c, 0x54f0e0, 0xff7ad8], DAY_C = [0xf0205a, 0xffb400, 0x7a2fff, 0xff5a1f, 0xe0209a, 0xffffff, 0x0a9a6a, 0xffe14a];
+  const col = () => rgb((un.uDay.value ? DAY_C : NIGHT_C)[R() * 8 | 0]), GOLD_ = rgb(0xffb84a), WHITE_ = rgb(0xfff4dc);
+  const TYPES = {
+    peony(p, t, s, c, d) { for (let i = 0, k = 230 * q; i < k; i++) { const u = un1(), z = 27 * s * r2(.93, 1.04); star(p, u.map(x => x * z), t, r2(2.1, 2.9), .95, 0, c, d, 6, .034); } for (let i = 0, k = 70 * q; i < k; i++) { const u = un1(); star(p, u.map(x => x * 12 * s), t, 2, .8, 3, d, c, 1, .06); } },
+    glitter(p, t, s, c, d) { for (let i = 0, k = 420 * q; i < k; i++) { const u = un1(), z = 26 * s * Math.cbrt(r2(.25, 1)); star(p, u.map(x => x * z), t, r2(2.6, 3.8), .85, 3, c, d, 2, .04); } },
+    willow(p, t, s) { for (let i = 0, k = 125 * q; i < k; i++) { const u = un1(), z = 21 * s * r2(.8, 1.05); star(p, [u[0] * z, Math.abs(u[1]) * z * .9 + 2, u[2] * z], t, r2(4.2, 5.4), .8, 1, GOLD_, rgb(0xffd890), 13, .055); } },
+    ring(p, t, s, c, d) { const a = r2(-.9, .9), b = r2(-.5, .5); for (const [r, w, e] of [[27, c, 0], [19, d, .5]]) for (let i = 0, k = 84 * q; i < k; i++) { const o = i / k * TAU, x = Math.cos(o) * r * s, y = Math.sin(o) * r * s; star(p, [x * Math.cos(a) - y * .35 * Math.sin(a), y * Math.cos(b) + x * .3 * Math.sin(a + e), x * Math.sin(b) + y * .5], t, 2.6, 1, 0, w, w, 6, .034); } for (let i = 0, k = 60 * q; i < k; i++) star(p, un1().map(x => x * 9 * s), t, 2.2, .8, 3, WHITE_, WHITE_, 0, 0); },
+    heart(p, t, s, c, d, yaw) { const rx = -Math.cos(yaw), rz = Math.sin(yaw); for (const [z, w] of [[1, c], [.72, d]]) for (let i = 0, k = 110 * q; i < k; i++) { const o = i / k * TAU, x = Math.sin(o) ** 3 * 27 * s * z, y = (13 * Math.cos(o) - 5 * Math.cos(2 * o) - 2 * Math.cos(3 * o) - Math.cos(4 * o)) * 1.65 * s * z + 4; star(p, [x * rx, y, x * rz], t, 3, 1.05, 0, w, w, 5, .036); } },
+    palm(p, t, s, c) { for (let i = 0; i < 15; i++) { const o = i / 15 * TAU + R() * .2, e = r2(.25, 1.1), z = 25 * s, v = [Math.cos(o) * Math.cos(e) * z, Math.sin(e) * z, Math.sin(o) * Math.cos(e) * z]; for (let h = 0; h < 4 * q; h++) star(p, v.map(x => x + r2(-.7, .7)), t, r2(2.8, 3.4), 1.25, 1, GOLD_, c, 14, .036); } for (let i = 0, k = 70 * q; i < k; i++) star(p, un1().map(x => x * 10 * s), t, 2, .9, 3, c, WHITE_, 0, 0); },
+  }, KIND = ['peony', 'glitter', 'ring', 'peony', 'palm', 'willow', 'heart', 'glitter', 'peony', 'ring'];
+  let next = 0, ki = 0, shots = [], fan = 0, foun = 0;
+  /* 보는 방향 앞쪽 하늘에 쏜다 */
+  const shoot = (yaw, kind, { a = 0, dist = 62, h = 34, s = 1, dl = 0 } = {}) => write(() => {
+    const y = yaw + a, x = V.x + Math.sin(y) * dist, z = V.z + Math.cos(y) * dist, up = V.gy + h, T = r2(1.05, 1.3), t0 = U.uT.value + dl, c = col(); let d = col(); if (R() < .15) d = WHITE_; const gx = x + r2(-5, 5), gz = z + r2(-5, 5), gy = up - h * .9;
+    for (let i = 0; i < 26 * q + 6; i++) put([gx + r2(-.12, .12), gy, gz + r2(-.12, .12)], [x - gx, up - gy, z - gz], t0 + i * .018, T, .75 * (1 - i / 40), 2, GOLD_, GOLD_, un.uDay.value ? 1 : 1 - i / 40);
+    put([x, up, z], [0, 0, 0], t0 + T, 1.1, 30 * s, 4, c, c, .55); TYPES[kind]([x, up, z], t0 + T, s, c, d, yaw); shots.push([t0 + T, c]);
+  });
+  const fountains = () => write(() => { const t = U.uT.value; for (let k = 0; k < 10; k++) { const a = k / 10 * TAU, x = PC.x + Math.cos(a) * 24.5, z = PC.z + Math.sin(a) * 24.5, c = k % 2 ? GOLD_ : col(); for (let i = 0, e = 150 * q; i < e; i++) put([x, .2, z], [r2(-1.3, 1.3), r2(9.5, 12.5), r2(-1.3, 1.3)], t + k * .12 + i / e * 3.6, r2(1.3, 2.1), r2(.12, .22), 5, WHITE_, c, .9); } });
+  return {
+    m, TYPES, shoot, get live() { return n; },
+    start() { next = .2; ki = 0; fan = 7; foun = 1.5; },
+    tick(dt, fin, yaw) {
+      un.uDay.value = S.mode === 'day' ? 1 : 0; q = calm ? .4 : [1, .7, .42][Q] ?? 1; const now = U.uT.value;
+      if (fin) {
+        const big = S.pt > 44, w = camera.aspect > 1 ? .62 : .34; next -= dt; fan -= dt; foun -= dt;
+        if (next < 0) { next = calm ? 2.6 : big ? .36 : S.pt < 2 ? .35 : r2(.55, .85); const kind = big && ki % 3 === 0 ? 'willow' : KIND[ki % KIND.length]; ki++; shoot(yaw, kind, { a: r2(-w, w), dist: r2(56, 72), h: kind === 'willow' ? r2(42, 52) : r2(24, 48), s: (big ? 1.25 : 1) * (kind === 'willow' ? 1.35 : r2(.95, 1.4)) }); }
+        if (fan < 0 && !calm) { fan = big ? 4.6 : 9; for (let i = -2; i <= 2; i++) shoot(yaw, i ? 'glitter' : 'heart', { a: i * w * .5, dist: 66, h: 40 - Math.abs(i) * 7, s: i ? .62 : 1.15, dl: Math.abs(i) * .22 }); }
+        if (foun < 0 && !calm) { foun = big ? 4.2 : 9; fountains(); }
+      }
+      while (shots.length && shots[0][0] <= now) { const s = shots.shift(); gc.setRGB(...s[1], THREE.SRGBColorSpace); glow = Math.min(1, glow + .5); }
+      if (glow > .002 && S.mode === 'night') { glow = Math.max(0, glow - dt * 1.1); hemi.intensity = 1.1 + glow * .75; hemi.color.copy(base.set(0x6672c4)).lerp(gc, glow * .5); } else glow = 0;
+    },
+  };
+})();
 /* ───────── 9. 화면 흐름과 시점 ───────── */
 const mobile = matchMedia('(pointer:coarse)').matches, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const renderer = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: true, powerPreference: 'high-performance' });
@@ -1402,7 +1459,7 @@ const ui = {
   music() { const m = AU.music; $$('#mus button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.mu === (YTB.want && m !== 'march' ? 'yt' : m === 'march' ? 'march' : 'off')); }); $('[data-mu=yt]').hidden = YTB.bad; $('#musNote').textContent = YTB.bad ? '여기서는 유튜브를 열 수 없어 이 앱을 위해 새로 만든 행진곡이 나와요.' : '유튜브 원곡은 플레이어가 화면에 보이는 동안 재생돼요.'; },
   view() { $('#bEye').setAttribute('aria-pressed', S.view === 'eye'); $('#bPig').setAttribute('aria-pressed', S.view === 'pig'); },
 };
-function show(id) { if (id !== 'watch') joinStop(); document.body.classList.toggle('jn', id === 'watch' && !!S.join); S.scr = id; for (const k of ['home', 'choose', 'spot', 'end']) $('#' + k).hidden = k !== id; $('#hud').hidden = id !== 'watch' || CAM.on; if (id !== 'watch') { camOff(); S.live = V.live = false; YTB.stop(); } }
+function show(id) { if (id !== 'watch') joinStop(); document.body.classList.toggle('jn', id === 'watch' && !!S.join); document.body.classList.toggle('gr', id === 'watch' && S.join === 'ground'); S.scr = id; for (const k of ['home', 'choose', 'spot', 'end']) $('#' + k).hidden = k !== id; $('#hud').hidden = id !== 'watch' || CAM.on; if (id !== 'watch') { camOff(); S.live = V.live = false; YTB.stop(); } }
 function go(id) { if (id === 'home' && S.scr !== 'choose') { fade(() => { show('home'); PAR.head = sHill + 6; PAR.stopped = false; }); return; } if (id === 'choose') PAR.head = sHill + 6, PAR.stopped = false; show(id); if (id === 'spot') spotDraw(); }
 
 /* 관람 시작 */
@@ -1420,12 +1477,11 @@ function flow(dt) {
     else if (!S.jump) PAR.head += dt * SP * (S.pt < 3 && !sp.plaza ? 1.6 : 1) * clamp((sFinal - PAR.head) / 4 + .06);
     if (!S.join) for (const u of PAR.units) if (u.ttl && !u.told) { const d = PAR.head + u.off - V.s; if (d > -17 && d < 2) { u.told = true; if (!CAM.on) cap(u.ttl, u.sub); } }
     if (!S.join && !sp.plaza && PAR.head - PAR.len > sp.s + 5) toPlaza();
-    if (PAR.head > sFinal - .3) { PAR.stopped = true; S.ph = 'fin'; S.pt = 0; S.fx = 0; S.fw = 1; if (!CAM.on) cap('모두 함께', '손을 흔들어 주세요', 5000); }
+    if (PAR.head > sFinal - .3) { PAR.stopped = true; S.ph = 'fin'; S.pt = 0; S.fx = 0; FIRE.start(); if (!CAM.on) cap('모두 함께', '손을 흔들어 주세요', 5000); }
     return;
   }
   if (S.ph === 'fin') {
-    S.fx -= dt; S.fw -= dt; if (S.fx < 0) { S.fx = 2.3; const a = Math.random() * TAU; for (const q of [0, Math.PI]) FX.confetti(PC.x + Math.cos(a + q) * 15, 1, PC.z + Math.sin(a + q) * 15, 130, 10); FX.confetti(V.x + 3, V.gy + 2, V.z - 5, 60, 6); FX.bubbles(V.x, V.gy + 1, V.z - 7, 12); }
-    if (S.mode === 'night' && S.fw < 0) { S.fw = 1.1; FX.firework(PC.x + (Math.random() - .5) * 60, 26 + Math.random() * 12, PC.z - 40 - Math.random() * 20); }
+    S.fx -= dt; if (S.fx < 0) { S.fx = 2.3; const a = Math.random() * TAU; for (const q of [0, Math.PI]) FX.confetti(PC.x + Math.cos(a + q) * 15, 1, PC.z + Math.sin(a + q) * 15, 130, 10); FX.confetti(V.x + 3, V.gy + 2, V.z - 5, 60, 6); FX.bubbles(V.x, V.gy + 1, V.z - 7, 12); }
     if (S.pt > 58 && !S.fin && !CAM.on) { S.fin = 1; fade(() => { show('end'); endDraw(); }); }
   }
 }
@@ -1439,12 +1495,12 @@ function tick(dt) {
   if (!S.live) { // 첫 화면: 꽃밭 너머로 거리가 보이는 풍경
     const k = calm ? 0 : t, p = pl(sHill + 13 + Math.sin(k * .07) * 3, -19.5), q = at(sHill - 9 + Math.sin(k * .07) * 3, 1); V.x = p.x; V.z = p.z; V.s = -99; camera.position.set(p.x, p.y + 1.75 + Math.sin(k * .2) * .12, p.z); camera.lookAt(q.x, q.y + (camera.aspect < 1 ? 3.4 : 2.6), q.z); view.zoom = 1; view.fov(); if (S.crowdAt !== 'home') { S.crowdAt = 'home'; fillCrowd(SPOTS[0]); }
   }
-  updateParade(dt, t, bt, V);
+  FIRE.tick(dt, S.live && S.ph === 'fin', S.join === 'ground' && JOIN.fwd ? JOIN.fy : view.yaw); updateParade(dt, t, bt, V);
   const ex = !S.live ? .15 : S.ph === 'fin' ? 1 : S.ph === 'pre' ? .08 : S.join ? .5 + .45 * JOIN.glow : sstep(26, 7, PAR.nd); S.exc = lerp(S.exc, ex, Math.min(1, dt * 1.5)); U.uExc.value = S.ph === 'fin' && S.live ? 1 : S.live && S.join === 'float' ? JOIN.glow : 0;
   if (S.live && S.join) { S.crowdAt = 'spot'; carrier.visible = hand.visible = false; joinTick(dt, t, bt); }
   else if (S.live) {
     S.crowdAt = 'spot'; view.rise = lerp(view.rise, S.view === 'pig' ? 1 : 0, 1 - Math.exp(-dt * 3.4)); const r = view.rise, sw = calm ? 0 : 1; view.idle += dt; if (!view.auto && view.idle > 8 && !CAM.on) view.auto = true;
-    if (view.auto) { let ty = V.by, tp = .05; const k = Math.sign(V.lat); let c = null, bs = 1e9; for (const u of PAR.units) if (u.f && u.f.g.visible) { const d = u.f.s - V.s, q = Math.abs(d + 5) + (d > 2.5 ? 40 : 0); if (q < bs && u.f.d < 21) { bs = q; c = u.f; } } if (S.ph === 'fin') { ty = V.by - k * .62 + .55 * Math.sin(t * .16); tp = .1; } else if (c) { const h = Math.hypot(c.p.x - V.x, c.p.z - V.z); ty = Math.atan2(c.p.x - V.x, c.p.z - V.z); tp = Math.atan2(c.p.y + 2.5 - camera.position.y, h) * .85; } if (HF.d && HF.t > 1.6 && HF.t < (HF.done ? HF.doneT + 1 : 7.5)) { ty = V.by - k * .62; tp = -.02; } view.yaw += wrapA(ty - view.yaw) * Math.min(1, dt * 1.15); view.pitch += (tp - view.pitch) * Math.min(1, dt * 1.1); }
+    if (view.auto) { let ty = V.by, tp = .05; const k = Math.sign(V.lat); let c = null, bs = 1e9; for (const u of PAR.units) if (u.f && u.f.g.visible) { const d = u.f.s - V.s, q = Math.abs(d + 5) + (d > 2.5 ? 40 : 0); if (q < bs && u.f.d < 21) { bs = q; c = u.f; } } if (S.ph === 'fin') { ty = V.by - k * .62 + .55 * Math.sin(t * .16); tp = .26; } else if (c) { const h = Math.hypot(c.p.x - V.x, c.p.z - V.z); ty = Math.atan2(c.p.x - V.x, c.p.z - V.z); tp = Math.atan2(c.p.y + 2.5 - camera.position.y, h) * .85; } if (HF.d && HF.t > 1.6 && HF.t < (HF.done ? HF.doneT + 1 : 7.5)) { ty = V.by - k * .62; tp = -.02; } view.yaw += wrapA(ty - view.yaw) * Math.min(1, dt * 1.15); view.pitch += (tp - view.pitch) * Math.min(1, dt * 1.1); }
     view.zoom = lerp(view.zoom, view.zt, Math.min(1, dt * 9)); view.fov();
     const bx = Math.sin(t * 1.9) * .022 * r * sw, by = Math.abs(Math.sin(t * 1.9)) * .018 * r * sw + Math.sin(t * .9) * .006 * sw; camera.position.set(V.x + bx * Math.cos(view.yaw), V.gy + lerp(1.62, 2.62, r) + by, V.z - bx * Math.sin(view.yaw)); const cp = Math.cos(view.pitch); camera.lookAt(camera.position.x + Math.sin(view.yaw) * cp, camera.position.y + Math.sin(view.pitch), camera.position.z + Math.cos(view.yaw) * cp); camera.rotateZ(Math.sin(t * .95) * .012 * r * sw);
     view.cy += wrapA(view.yaw - view.cy) * Math.min(1, dt * 3); carrier.scale.setScalar(.5); carrier.visible = r > .25 && view.zoom < 1.35; if (carrier.visible) { const f = .2; carrier.position.set(camera.position.x + Math.sin(view.cy) * f, camera.position.y - 1.35 - (1 - r) * .6, camera.position.z + Math.cos(view.cy) * f); carrier.rotation.set(Math.sin(t * 1.9) * .02, view.cy + Math.sin(t * .7) * .12, 0); }
@@ -1477,7 +1533,7 @@ function spotDraw() {
   if (S.join) { $('#spots').innerHTML = [['ground', '땅에서 춤추는 무용수', '관객 바로 앞을 걸으며 손을 마주쳐요'], ['float', '플로트 꼭대기의 무용수', '가장 높은 곳에서 거리를 내려다봐요']].map(([k, a, b], i) => `<button role="radio" aria-checked="${S.role === k}" data-r="${k}"><u>${i + 1}</u><b>${a}</b><i>${b}</i></button>`).join(''); $$('#spots button').forEach(b => b.onclick = () => { S.join = S.role = b.dataset.r; spotDraw(); $(`#spots [data-r=${S.role}]`).focus(); }); return; }
   $('#spots').innerHTML = SPOTS.map((p, i) => `<button role="radio" aria-checked="${i === S.spot}" data-i="${i}"><u>${i + 1}</u><b>${p.name}</b><i>${p.desc}</i></button>`).join(''); $$('#spots button').forEach(b => b.onclick = () => { S.spot = +b.dataset.i; spotDraw(); $$('#spots button')[S.spot].focus(); });
 }
-$('#bEnter').onclick = enter; $('#bLt').onclick = () => joinSide(-1); $('#bRt').onclick = () => joinSide(1);
+$('#bEnter').onclick = enter; $('#bGo').onclick = () => joinGo(!JOIN.fwd); $('#bLt').onclick = () => joinSide(-1); $('#bRt').onclick = () => joinSide(1);
 $$('#who button').forEach(b => b.onclick = () => { S.join = b.dataset.w ? S.role : ''; spotDraw(); });
 const swap = () => { S.join = S.join ? '' : S.role; fade(() => { show('spot'); PAR.head = sHill + 6; PAR.stopped = false; spotDraw(); }); }; $('#eJoin').onclick = swap; $('#bEye').onclick = () => { S.view = 'eye'; ui.view(); }; $('#bPig').onclick = () => { S.view = 'pig'; ui.view(); };
 $('#hi').onclick = highFive;
@@ -1503,6 +1559,6 @@ addEventListener('resize', () => view.size()); addEventListener('visibilitychang
 quality(Q); setLook(0); applyMode('day'); PAR.head = sHill + 6; show('home');
 try { await Promise.race([document.fonts.load('44px Jua', '달빛 행진MOONLIGHT'), new Promise(r => setTimeout(r, 3500))]); } catch (e) { }
 tick(.016); draw(); $('#load').classList.add('off'); setTimeout(() => $('#load').remove(), 900);
-window.PARADE = { snd: { audioInit, marchStart, marchTick, fieldTick }, scene, FX, S, PAR, HF, view, V, U, CAM, AU, YTB, tick, draw, SPOTS, setSpot, sFinal, JOIN, joinSide, camera, show, spotDraw, renderer, enter };
+window.PARADE = { snd: { audioInit, marchStart, marchTick, fieldTick }, scene, FX, FIRE, S, PAR, HF, view, V, U, CAM, AU, YTB, tick, draw, SPOTS, setSpot, sFinal, JOIN, joinSide, camera, show, spotDraw, renderer, enter };
 last = performance.now(); requestAnimationFrame(loop);
 </script></body></html>
